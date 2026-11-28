@@ -48,9 +48,13 @@ const allowAnyTransformOutput =
 export default async function getToJsonSchemaFn(): Promise<ToJsonSchemaFn> {
   // Both converters are imported up front, so that `toJsonSchema.sync` can use
   // the handler once it's loaded. A missing one only fails for the schemas
-  // that need it.
+  // that need it. Only `toJSONSchema` is taken from `zod/v4/core`, so that a
+  // bundler can leave out the rest of it, zod's locales included.
   const [zod4, zodToJsonSchema] = await Promise.all([
-    importIfInstalled(() => import("zod/v4/core")),
+    importIfInstalled(async () => {
+      const { toJSONSchema } = await import("zod/v4/core");
+      return { toJSONSchema };
+    }),
     importIfInstalled(() => import("zod-to-json-schema")),
   ]);
 
